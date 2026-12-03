@@ -5,7 +5,7 @@
   <div class="wrap">
     <span class="eyebrow">Team</span>
     <h1>The people behind the map</h1>
-    <p class="lede">{{ team.course }} · {{ team.institution }}</p>
+    <p class="lede">{% if team.course or team.institution %}{{ [team.course, team.institution]|select|join(' · ') }}{% else %}Flood mapping of the Medjerda floodplain, Jendouba{% endif %}</p>
   </div>
 </section>
 <section class="section tight">
@@ -13,7 +13,7 @@
     {% set sp = team.supervisor %}
     {% if sp %}
     <div class="card reveal" style="display:flex;gap:28px;align-items:center;margin-bottom:40px;flex-wrap:wrap">
-      <div class="person"><div class="ph" style="margin:0">{% if asset_exists(sp.photo) %}<img src="{{ url_for('static', filename=sp.photo) }}" alt="{{ sp.name }}">{% else %}{{ sp.name[:1] }}{% endif %}</div></div>
+      <div class="person"><div class="ph" style="margin:0">{% if asset_exists(sp.photo) %}<img src="{{ url_for('static', filename=sp.photo) }}" alt="{{ sp.name }}">{% else %}{{ sp.name.replace('Prof. ', '').split()|map('first')|join|upper }}{% endif %}</div></div>
       <div><span class="eyebrow">Supervision</span><h2 style="margin:0">{{ sp.name }}</h2><p class="muted" style="margin:0">{{ sp.role }} · {{ sp.affiliation }}</p></div>
     </div>
     {% endif %}

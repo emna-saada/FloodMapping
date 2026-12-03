@@ -1,13 +1,13 @@
 {
-  "_help": "Fill in the names when ready. 'photo' is optional: put the file in static/images/team/.",
-  "course": "Course / subject name",
-  "institution": "Institution",
-  "supervisor": {"name": "Supervisor name", "role": "Academic supervisor", "affiliation": "Department", "photo": "images/team/supervisor.jpg"},
+  "_help": "Team shown on /team. 'photo' is optional: put the file in static/images/team/. Leave course/institution empty to hide them.",
+  "course": "",
+  "institution": "",
+  "supervisor": {"name": "Prof. Ahmed Ezzine", "role": "Academic supervisor", "affiliation": "Provided the raw dataset and supervised the project", "photo": "images/team/supervisor.jpg"},
   "members": [
-    {"name": "Member 1", "role": "Hydraulic modelling (HEC-RAS 2D)", "bio": "Built the 2D mesh, boundary conditions and hydrograph, ran Plan 01 and exported the depth and WSE rasters.", "photo": "images/team/member1.jpg"},
-    {"name": "Member 2", "role": "Web platform and database", "bio": "Developed the Flask platform, the 2D/3D map and the HEC-RAS import tools.", "photo": "images/team/member2.jpg"},
-    {"name": "Member 3", "role": "GIS processing (QGIS)", "bio": "Prepared the raw layers: projections, geometry repair, clipping, attribute cleaning and GeoJSON export.", "photo": "images/team/member3.jpg"},
-    {"name": "Member 4", "role": "Thematic mapping (ArcGIS)", "bio": "Produced the conditioning factor maps and the AHP susceptibility weighting.", "photo": "images/team/member4.jpg"},
-    {"name": "Member 5", "role": "Analysis and reporting", "bio": "Interpreted the results, analysed exposure and wrote the report.", "photo": "images/team/member5.jpg"}
+    {"name": "Emna Saada", "role": "GIS processing and analysis", "bio": "Data cleaning and reprojection in QGIS, thematic mapping, results and report.", "photo": "images/team/emna.jpg"},
+    {"name": "Mahdi Said", "role": "GIS processing and analysis", "bio": "Data cleaning and reprojection in QGIS, thematic mapping in ArcGIS and analysis.", "photo": "images/team/mahdi.jpg"},
+    {"name": "Eya Guesmi", "role": "GIS processing and analysis", "bio": "Data cleaning and reprojection in QGIS, thematic mapping in ArcGIS and analysis.", "photo": "images/team/eya.jpg"},
+    {"name": "Wael Abdaoui", "role": "Web dashboard", "bio": "Built the first interactive dashboard (Flask, Leaflet 2D, CesiumJS 3D) that this platform grew from.", "photo": "images/team/wael.jpg"},
+    {"name": "Malek Medimagh", "role": "Hydraulic modelling (HEC-RAS 2D)", "bio": "Built the 2D mesh, boundary conditions and hydrograph in HEC-RAS 7.0.2, ran Plan 01 and exported the depth and WSE rasters.", "photo": "images/team/malek.jpg"}
   ]
 }

@@ -275,7 +275,7 @@
   const simUrl = (f) => '/data/simulations/' + sim.folder + '/' + f.file;
   const shortLabel = (s) => String(s || '').replace(' of peak stage', ' of peak').replace('Peak stage - maximum extent', 'Peak · maximum extent').replace(' - ', ' · ');
   const phaseOf = (s) => /peak/i.test(s) && !/of peak/i.test(s) ? 'peak' : (/reced/i.test(s) ? 'recede' : 'rise');
-  let ovA = null, ovB = null, front = null, imgs = [];
+  let ovA = null, ovB = null, front = null, imgs = [], fadeSeq = 0;
   cfg.simulations.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = s.title; sel.appendChild(o); });
   if (!cfg.simulations.length) { sel.innerHTML = '<option>No simulation available</option>'; $('#dock').classList.add('hidden'); }
   const opacity = () => +$('#simOpacity').value;
@@ -332,11 +332,13 @@
     $$('#ticks i').forEach((t, k) => t.classList.toggle('past', k <= idx && !t.classList.contains('peak')));
     // 2D cross-fade between two stacked overlays
     if (ovA && mode === '2d') {
-      const back = front === ovA ? ovB : ovA, url = simUrl(f);
+      const back = front === ovA ? ovB : ovA, url = simUrl(f), token = ++fadeSeq;
+      ovA.off('load'); ovB.off('load');                       // drop swaps queued by earlier, faster clicks
       if (instant) { front.setUrl(url); front.setOpacity(opacity()); back.setOpacity(0); }
       else {
-        const go = () => { back.setOpacity(opacity()); front.setOpacity(0); front = back; };
-        back.once('load', go); back.setUrl(url);
+        const go = () => { if (token !== fadeSeq) return; back.setOpacity(opacity()); front.setOpacity(0); front = back; };
+        if (back._url === url && back._image && back._image.complete) go();
+        else { back.once('load', go); back.setUrl(url); }
       }
     }
     if (viewer3d && simLayers3d.length) fade3D(idx, instant);
