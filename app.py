@@ -15,6 +15,10 @@ from models import (ActivityLog, Layer, LayerData, LayerGroup, ResultSet, Simula
 from seed import ensure_admin, seed_data
 
 app = Flask(__name__)
+if os.environ.get("RENDER") or os.environ.get("BEHIND_PROXY") == "1":
+    # Render (and similar hosts) terminate HTTPS at a proxy: trust its X-Forwarded-* headers.
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 
 def _secret():
@@ -47,6 +51,8 @@ def init_db():
         if generated:
             print(f"[init] Administrator '{admin.username}' created with password: {generated}")
             print("[init] Write it down now, or set it with: python manage.py create-admin")
+        db.session.remove()
+        db.engine.dispose()          # do not share pooled connections with forked gunicorn workers
 
 
 # ------------------------------------------------------------------ helpers

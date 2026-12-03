@@ -9,3 +9,4 @@ instance/
 Thumbs.db
 report/
 *.tex
+database/.secret_key
