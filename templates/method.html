@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% set pj = s.project %}{% set hr = pj.hecras %}
+{% block title %}Method · Flood Mapping of Jendouba{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Method</span>
+    <h1>How we built the flood map</h1>
+    <p class="lede">Five stages, all starting from the dataset our professor gave us: preparing the data in QGIS, mapping in ArcGIS, hydraulic modelling in HEC-RAS, converting for the web, and building the platform.</p>
+    <div class="chips"><span class="chip-tag">CRS <b>EPSG:22332</b> → web <b>EPSG:4326</b></span><span class="chip-tag"><b>{{ layers|length }}</b> layers</span><span class="chip-tag"><b>{{ "{:,}".format(s.feature_count) }}</b> vector features</span><span class="chip-tag">Mesh <b>{{ hr.mesh.dx_m }} m</b></span><span class="chip-tag">Δt <b>{{ hr.time_step_s }} s</b></span></div>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap">
+    <div class="section-head reveal"><span class="eyebrow">1 · Raw data inventory</span><h2>The course dataset</h2>
+      <p>All layers came in Carthage / UTM zone 32N. Every row below is a record in the platform's PostgreSQL catalogue (<code>layers</code> table), and vector features are stored as GeoJSON in <code>layer_data</code>.</p></div>
+    <div class="table-wrap reveal">
+      <table class="table">
+        <thead><tr><th>Layer</th><th>Type</th><th>Group</th><th class="num">Features</th><th>Role in the project</th></tr></thead>
+        <tbody>
+          {% for l in layers %}
+          <tr><td><b>{{ l.title }}</b></td>
+            <td><span class="pill {{ 'violet' if l.kind=='raster' else 'teal' }}">{{ l.kind }}{% if l.geometry %} · {{ l.geometry }}{% endif %}</span></td>
+            <td class="muted small">{{ l.group.name }}</td>
+            <td class="num">{{ l.feature_count or '-' }}</td>
+            <td class="small">{{ l.description or '' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section tight alt">
+  <div class="wrap">
+    <div class="section-head reveal"><span class="eyebrow">2 – 3 · GIS processing</span><h2>Cleaning, extracting and mapping</h2></div>
+    <div class="steps">
+      <div class="step reveal"><div class="n">2a</div><div class="body"><h3>QGIS: preparation <span class="pill teal">QGIS</span></h3>
+        <ul><li>Checked and harmonised the coordinate reference system of every layer (EPSG:22332).</li>
+            <li>Repaired invalid geometries and clipped all layers to the Jendouba Governorate boundary.</li>
+            <li>Cleaned the attribute tables and kept the useful fields: names, Strahler order, dam capacity and levels, land-cover and lithology classes.</li>
+            <li>Extracted the subsets we needed (river network, dams, localities, watershed works) and exported them as GeoJSON for the web.</li></ul></div></div>
+      <div class="step reveal"><div class="n">2b</div><div class="body"><h3>ArcGIS: thematic mapping <span class="pill">ArcGIS</span></h3>
+        <ul><li>Built the flood conditioning factors from the DEM and the vector layers: elevation, slope, distance to rivers, flow accumulation, topographic wetness index, drainage density, land cover, soil and lithology.</li>
+            <li>Weighted them with the Analytic Hierarchy Process (AHP) to define the flood susceptibility index (FSI).</li>
+            <li>Produced the map layout of the study area: governorate limit, hydrography, dams and localities.</li></ul></div></div>
+    </div>
+    <div class="grid c2" style="margin-top:28px">
+      <div class="chart-card reveal"><header><h3>AHP weights of the 9 conditioning factors</h3><span>sum = 1.00</span></header><div class="chart-box"><canvas id="ahpChart"></canvas></div>
+        <div class="interp">FSI = Σ wᵢ · factorᵢ. The four most heavily weighted factors (<b>elevation, distance to rivers, flow accumulation, rainfall</b>, 15% each) describe where water collects. Land cover and soil adjust the result.</div></div>
+      <div class="chart-card reveal d1"><header><h3>Manning's roughness by land cover</h3><span>used by HEC-RAS</span></header><div class="chart-box"><canvas id="manningChart"></canvas></div>
+        <div class="interp">Each land-cover polygon gets a Manning's n value. <b>Built-up land (0.150)</b> and <b>dense forest (0.120)</b> slow the water most, while bare land and pasture let it run fastest.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap">
+    <div class="section-head reveal"><span class="eyebrow">4 · Hydraulic model</span><h2>HEC-RAS 2D unsteady simulation</h2>
+      <p>{{ hr.plan }}. {{ hr.upgrade_reason }}</p></div>
+    <div class="kv reveal" style="margin-bottom:28px">
+      <div><span>Software</span><strong>{{ hr.software }}</strong></div>
+      <div><span>Mesh</span><strong>{{ hr.mesh.dx_m }} × {{ hr.mesh.dy_m }} m</strong></div>
+      <div><span>Cells</span><strong>{{ "{:,}".format(hr.mesh.cells) }}</strong></div>
+      <div><span>Solver</span><strong>PARDISO</strong></div>
+      <div><span>Time step</span><strong>{{ hr.time_step_s }} s</strong></div>
+      <div><span>Output</span><strong>every {{ hr.mapping_interval_h }} h</strong></div>
+      <div><span>Peak inflow</span><strong>{{ "{:,}".format(hr.hydrograph.peak_q) }} m³/s</strong></div>
+      <div><span>Volume error</span><strong>{{ hr.mass_balance.error_pct }} %</strong></div>
+    </div>
+    <div class="split wide-l">
+      <div class="chart-card reveal"><header><h3>Upstream inflow hydrograph</h3><span>{{ hr.hydrograph.hours|length - 1 }} h event, hourly ordinates</span></header><div class="chart-box lg"><canvas id="hydroChart"></canvas></div>
+        <div class="interp">Discharge rises from a <b>{{ hr.hydrograph.base_q }} m³/s</b> baseflow to <b>{{ "{:,}".format(hr.hydrograph.peak_q) }} m³/s at hour {{ hr.hydrograph.peak_hour }}</b>, then recedes slowly over 20 hours. Altogether about {{ (hr.mass_balance.inflow_1000m3/1000)|round|int }} million m³ enter the model.</div></div>
+      <div class="reveal d1">
+        <h3>Boundary conditions</h3>
+        <div class="table-wrap" style="margin-bottom:22px"><table class="table"><tbody>
+          {% for b in hr.boundaries %}<tr><td><b>{{ b.name }}</b><br><span class="pill">{{ b.type }}</span></td><td class="small">{{ b.detail }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        <h3>Terrain and roughness</h3>
+        <p class="muted small">The DEM supplies the 2D subgrid terrain: elevation-volume and face-profile tables are computed inside each 100 m cell, so the model keeps the detail of the terrain at a coarse mesh. Land cover controls the roughness.</p>
+        <h3>Exports</h3>
+        <ul class="list-check small">{% for e in hr.exports %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight alt">
+  <div class="wrap">
+    <div class="section-head reveal"><span class="eyebrow">5 · Web conversion and platform</span><h2>From GeoTIFF to the browser</h2></div>
+    <div class="grid c3">
+      <div class="card reveal"><div class="ico">{{ icon('code') }}</div><h3>Vectors → GeoJSON</h3><p><code>tools/prepare_layers.py</code> reprojects EPSG:22332 → WGS 84 with pyproj, simplifies the geometry with shapely, and writes GeoJSON that is then loaded into PostgreSQL (JSONB).</p></div>
+      <div class="card reveal d1"><div class="ico teal">{{ icon('grid') }}</div><h3>Rasters → overlays</h3><p><code>tools/import_hecras.py</code> reprojects Depth (Max) and WSE (Max) to about 28 m cells, classifies the depth and encodes exact values in RGB so a click returns the real depth.</p></div>
+      <div class="card reveal d2"><div class="ico violet">{{ icon('wave') }}</div><h3>Animation frames</h3><p>The flood progression is rebuilt from the maximum rasters: each cell floods when the river stage reaches its height above the nearest channel, rising to the peak and then receding.</p></div>
+      <div class="card reveal"><div class="ico amber">{{ icon('chart') }}</div><h3>Exposure overlay</h3><p><code>tools/analyze_exposure.py</code> crosses every flooded cell with land cover and lithology and measures the distance from each locality and dam to the flood edge.</p></div>
+      <div class="card reveal d1"><div class="ico">{{ icon('database') }}</div><h3>PostgreSQL backend</h3><p>Flask + SQLAlchemy with tables for users, activity log, notes, layer groups, layers, layer data, simulations and result sets. A single administrator manages it from the console.</p></div>
+      <div class="card reveal d2"><div class="ico teal">{{ icon('globe') }}</div><h3>2D and 3D clients</h3><p>Leaflet for the 2D map and CesiumJS for the 3D globe, with world terrain, OSM buildings and the same flood frames draped on the ground.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap">
+    <div class="section-head reveal"><span class="eyebrow">Difficulties</span><h2>What we struggled with</h2></div>
+    <div class="grid c2">
+      <div class="callout reveal">{{ icon('alert') }}<div><h4>No ordered depth time series</h4><p>We could not export the depth of every time step from RAS Mapper with the matching time and in the right order. Only the maximum rasters came out reliably. The animation is therefore a physically based reconstruction whose peak equals the HEC-RAS maximum, and the map says so.</p></div></div>
+      <div class="callout reveal d1">{{ icon('alert') }}<div><h4>An ageing HEC-RAS workflow</h4><p>HEC-RAS 5.0.3 crashed on Windows 10/11 with a GDAL initialisation error. Moving to 7.0.2 fixed it, but RAS Mapper exports (VRT, tiles, .db) still needed extra conversion work before they could go on the web.</p></div></div>
+      <div class="callout blue reveal">{{ icon('info') }}<div><h4>Artefacts in the depth raster</h4><p>The maximum depth reaches {{ s.hydraulic.max_depth_m }} m in a few cells (channel pits and DEM artefacts), and about {{ s.exposure.permanent_water_km2 }} km² of flat reservoir surface came out as "flood". We detect and separate those water bodies, and our statistics rely on percentiles (P95 = {{ s.exposure.depth_percentiles_m['95'] }} m).</p></div></div>
+      <div class="callout blue reveal d1">{{ icon('info') }}<div><h4>Data limited to the course set</h4><p>We had no gauge records or observed flood marks to calibrate against. The hydrograph is a design event, and the results show relative hazard rather than a forecast.</p></div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>window.SUMMARY = {{ s|tojson }};</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endblock %}

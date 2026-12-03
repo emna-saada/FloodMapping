@@ -1,0 +1,13 @@
+{
+  "_help": "Fill in the names when ready. 'photo' is optional: put the file in static/images/team/.",
+  "course": "Course / subject name",
+  "institution": "Institution",
+  "supervisor": {"name": "Supervisor name", "role": "Academic supervisor", "affiliation": "Department", "photo": "images/team/supervisor.jpg"},
+  "members": [
+    {"name": "Member 1", "role": "Hydraulic modelling (HEC-RAS 2D)", "bio": "Built the 2D mesh, boundary conditions and hydrograph, ran Plan 01 and exported the depth and WSE rasters.", "photo": "images/team/member1.jpg"},
+    {"name": "Member 2", "role": "Web platform and database", "bio": "Developed the Flask platform, the 2D/3D map and the HEC-RAS import tools.", "photo": "images/team/member2.jpg"},
+    {"name": "Member 3", "role": "GIS processing (QGIS)", "bio": "Prepared the raw layers: projections, geometry repair, clipping, attribute cleaning and GeoJSON export.", "photo": "images/team/member3.jpg"},
+    {"name": "Member 4", "role": "Thematic mapping (ArcGIS)", "bio": "Produced the conditioning factor maps and the AHP susceptibility weighting.", "photo": "images/team/member4.jpg"},
+    {"name": "Member 5", "role": "Analysis and reporting", "bio": "Interpreted the results, analysed exposure and wrote the report.", "photo": "images/team/member5.jpg"}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+ "bounds": [
+  [
+   36.45988642252736,
+   8.25095058063052
+  ],
+  [
+   36.52638642252736,
+   8.613182580630518
+  ]
+ ],
+ "vmin": 0,
+ "vmax": 10,
+ "classes": [
+  {
+   "label": "< 0.5 m",
+   "color": "#a8dcf5"
+  },
+  {
+   "label": "0.5 - 1 m",
+   "color": "#5fb4e8"
+  },
+  {
+   "label": "1 - 2 m",
+   "color": "#2a86d0"
+  },
+  {
+   "label": "2 - 5 m",
+   "color": "#1558a8"
+  },
+  {
+   "label": "5 - 10 m",
+   "color": "#0a2f7a"
+  },
+  {
+   "label": "\u2265 10 m",
+   "color": "#6a1b9a"
+  }
+ ],
+ "values": "depth_max_values.png",
+ "value_scale": 100,
+ "value_label": "Maximum depth",
+ "unit": "m",
+ "decimals": 2,
+ "legend_title": "Maximum water depth"
+}

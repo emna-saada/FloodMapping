@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% set hy = s.hydraulic %}{% set pj = s.project %}{% set ex = s.exposure %}{% set hr = pj.hecras %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Medjerda floodplain · Jendouba, Tunisia</span>
+      <h1>Flood Mapping of <span class="accent">Jendouba</span></h1>
+      <p class="lede">From the raw course dataset to a 2D hydraulic model and an interactive 3D platform. We processed the layers in QGIS and ArcGIS, simulated a {{ "{:,}".format(hr.hydrograph.peak_q) }}&nbsp;m³/s flood with HEC-RAS and mapped where, how deep and how far the water spreads.</p>
+      <div class="hero-cta">
+        <a class="btn" href="{{ url_for('dashboard') }}">{{ icon('map') }} Explore the interactive map</a>
+        <a class="btn light" href="#walkthrough" data-play>{{ icon('play') }} Watch the walkthrough</a>
+      </div>
+      <div class="hero-meta">
+        <span><i></i>HEC-RAS 7.0.2 · 2D unsteady</span><span><i></i>QGIS + ArcGIS</span><span><i></i>Leaflet + CesiumJS 3D</span><span><i></i>PostgreSQL</span>
+      </div>
+    </div>
+    <div class="reveal d2" id="walkthrough" style="position:relative">
+      <div class="viewer">
+        <div class="viewer-bar"><i></i><i></i><i></i><span>floodmapping / walkthrough.mp4</span></div>
+        <div class="viewer-screen">
+          {% if asset_exists('videos/intro.mp4') %}
+            <video id="heroVideo" src="{{ url_for('static', filename='videos/intro.mp4') }}" {% if asset_exists('images/hero-poster.jpg') %}poster="{{ url_for('static', filename='images/hero-poster.jpg') }}"{% endif %} muted loop playsinline preload="metadata" controls></video>
+          {% else %}
+            <div class="video-ph">
+              {% if asset_exists('images/hero-poster.jpg') %}<img class="ph-map" src="{{ url_for('static', filename='images/hero-poster.jpg') }}" alt="">{% endif %}
+              <span class="play" aria-hidden="true">{{ icon('play') }}</span>
+              <strong>Project walkthrough video</strong>
+              <span class="small">Save the screen recording from the team e-mail as <code>static/videos/intro.mp4</code></span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="float-card a"><span class="dot">{{ icon('drop') }}</span><div><strong>{{ hy.flooded_area_km2 }} km²</strong>floodplain under water at peak</div></div>
+      <div class="float-card b"><span class="dot">{{ icon('alert') }}</span><div><strong>{{ (ex.share_over_1m * 100)|round|int }}%</strong>of it deeper than 1 m</div></div>
+    </div>
+  </div>
+  <div class="wrap stats-strip">
+    <div class="stat"><strong data-count="{{ hr.hydrograph.peak_q }}">{{ "{:,}".format(hr.hydrograph.peak_q) }}<small>m³/s</small></strong><span>Peak inflow of the design flood, reached at hour {{ hr.hydrograph.peak_hour }}</span></div>
+    <div class="stat"><strong data-count="{{ hy.flooded_area_km2 }}" data-dec="1">{{ hy.flooded_area_km2 }}<small>km²</small></strong><span>Floodplain inundated at the peak (permanent water excluded)</span></div>
+    <div class="stat"><strong data-count="{{ ex.depth_percentiles_m['50'] }}" data-dec="1">{{ ex.depth_percentiles_m['50'] }}<small>m</small></strong><span>Median flood depth; mean {{ hy.mean_depth_m }} m</span></div>
+    <div class="stat"><strong data-count="{{ hr.mesh.cells }}">{{ "{:,}".format(hr.mesh.cells) }}</strong><span>2D computational cells at {{ hr.mesh.dx_m }} × {{ hr.mesh.dy_m }} m</span></div>
+    <div class="stat"><strong>{{ hr.mass_balance.error_pct }}<small>%</small></strong><span>Volume error over {{ (hr.mass_balance.inflow_1000m3 / 1000)|round(1) }} million m³ of inflow</span></div>
+  </div>
+  <svg class="waves" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70c240 0 240-30 480-30s240 30 480 30 240-30 480-30 240 30 480 30 240-30 480-30 240 30 480 30v50H0z" fill="rgba(124,196,240,.06)"/>
+    <path d="M0 90c240 0 240-24 480-24s240 24 480 24 240-24 480-24 240 24 480 24 240-24 480-24 240 24 480 24v30H0z" fill="#f5f8fc"/>
+  </svg>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Workflow</span>
+      <h2>From raw data to decision support</h2>
+      <p>We worked only with the dataset provided by our professor. Each stage turned it into something more useful, ending in a map anyone can open in a browser.</p>
+    </div>
+    <div class="flow">
+      {% set icons = ['database','filter','layers','wave','code','globe'] %}
+      {% for w in pj.workflow %}
+      <div class="flow-step reveal d{{ loop.index0 % 6 }}">
+        <div class="num">{{ icon(icons[loop.index0]) }}</div>
+        <span class="tool">{{ w.tool }}</span>
+        <h3>{{ w.step }}</h3>
+        <p>{{ w.text }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap split wide-r">
+    <div class="reveal">
+      <span class="eyebrow">Where the water goes</span>
+      <h2>A flood confined to the Medjerda valley floor</h2>
+      <p class="muted">The modelled flood follows the Medjerda between Ghardimaou and Jendouba. It fills the low irrigated plain and the old meanders but stays inside the valley.</p>
+      <ul class="near">
+        {% for p in ex.localities[:4] %}
+        <li>{{ icon('pin') }}<b>{{ p.name }}</b><span class="km {{ 'hot' if p.km < 1 else ('warm' if p.km < 5 else '') }}">{{ p.km }} km from the flood edge</span></li>
+        {% endfor %}
+      </ul>
+      <p style="margin-top:22px"><a class="btn dark" href="{{ url_for('results') }}">See all results {{ icon('arrow') }}</a></p>
+    </div>
+    <div class="map-teaser reveal d2">
+      <div id="teaser" style="position:absolute;inset:0"></div>
+      <div class="teaser-legend"><div><i style="background:#2a86d0"></i>Peak flood extent (HEC-RAS)</div><div><i style="background:#8fa7b3"></i>Permanent water</div><div><i style="background:#7cc4f0;height:3px"></i>Main rivers</div><div><i style="border:2px solid #2fcab9;background:transparent"></i>Jendouba Governorate</div></div>
+      <a class="btn sm overlay-cta" href="{{ url_for('dashboard') }}">{{ icon('map') }} Full map</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Key findings</span>
+      <h2>What the data told us</h2>
+    </div>
+    <div class="grid c4">
+      <article class="card finding hover reveal"><span class="tag risk">Hazard</span><div class="big">{{ (ex.share_over_1m * 100)|round|int }}<small>%</small></div><h3>Deep water dominates</h3><p>Three quarters of the flooded plain is deeper than 1 m, enough to sweep away people and vehicles. Half of it is deeper than 2 m.</p></article>
+      <article class="card finding hover reveal d1"><span class="tag warn">Exposure</span><div class="big">{{ (ex.land_cover[0].share * 100)|round|int }}<small>%</small></div><h3>Irrigated farmland hit first</h3><p>{{ ex.land_cover[0].area_km2 }} km² of the flooded area is irrigated cropland, the main economic asset of the valley.</p></article>
+      <article class="card finding hover reveal d2"><span class="tag">Settlements</span><div class="big">{{ ex.localities|selectattr('km','lt',5)|list|length }}</div><h3>Localities within 5 km</h3><p>Oued Meliz sits {{ ex.localities[0].km }} km from the flood edge and Ghardimaou {{ ex.localities[1].km }} km. These are the first places to warn.</p></article>
+      <article class="card finding hover reveal d3"><span class="tag ok">Model quality</span><div class="big">0.0005<small>%</small></div><h3>Mass conserved</h3><p>Of {{ (hr.mass_balance.inflow_1000m3/1000)|round|int }} million m³ that entered the model, less than 1,000 m³ went missing, so the solver converged.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section dark">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow" style="color:var(--teal-300)">The platform</span>
+      <h2>Everything in one interactive map</h2>
+      <p>Sign in to explore all {{ s.layer_count }} layers ({{ "{:,}".format(s.feature_count) }} mapped features stored in PostgreSQL) and replay the flood in 2D or 3D.</p>
+    </div>
+    <div class="grid c3">
+      <div class="card dark reveal"><div class="ico">{{ icon('layers') }}</div><h3>Thematic layers</h3><p>Study area, rivers, dams, localities, land cover, lithology, DEM and HEC-RAS results, each with attribute pop-ups and legends.</p></div>
+      <div class="card dark reveal d1"><div class="ico teal">{{ icon('wave') }}</div><h3>Flood simulation player</h3><p>Watch the water rise, peak and recede with a timeline, flooded-area curve and smooth cross-fades. Click anywhere to read the depth.</p></div>
+      <div class="card dark reveal d2"><div class="ico violet">{{ icon('globe') }}</div><h3>3D globe (CesiumJS)</h3><p>The same flood draped on world terrain with vertical exaggeration, OSM buildings and a free camera.</p></div>
+      <div class="card dark reveal"><div class="ico amber">{{ icon('chart') }}</div><h3>Indices and analysis</h3><p>Depth classes, hazard levels, land-cover exposure, settlement distances and AHP weights, all next to the map.</p></div>
+      <div class="card dark reveal d1"><div class="ico teal">{{ icon('pin') }}</div><h3>Field notes</h3><p>Pin observations on the map. They are saved to your account in the database.</p></div>
+      <div class="card dark reveal d2"><div class="ico">{{ icon('shield') }}</div><h3>Accounts and admin</h3><p>Self sign-up for users and a dedicated administrator console for users, activity and layer publishing.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <div><h2>See the flood for yourself</h2><p>Create a free account and open the full 2D/3D map with the simulation, layers and analysis tools.</p></div>
+      <div class="hero-cta">
+        {% if not user and allow_registration %}<a class="btn" href="{{ url_for('register') }}">Create an account</a>{% endif %}
+        <a class="btn light" href="{{ url_for('dashboard') }}">{{ icon('map') }} Open the map</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
+{% endblock %}

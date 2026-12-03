@@ -1,0 +1,9 @@
+{
+  "simulations": [
+    {
+      "id": "plan01_depth",
+      "title": "Plan 01 - flood progression (HEC-RAS based)",
+      "folder": "plan01_depth"
+    }
+  ]
+}

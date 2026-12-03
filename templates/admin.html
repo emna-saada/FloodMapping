@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, brandmark %}
+{% block title %}Admin console · FloodMapping{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="admin">
+  <aside class="a-side">
+    <a class="brand" href="{{ url_for('home') }}">{{ brandmark() }}<span><strong>FloodMapping</strong><small>Administrator console</small></span></a>
+    <button class="a-nav on" data-sec="overview">{{ icon('chart') }}Overview</button>
+    <button class="a-nav" data-sec="users">{{ icon('users') }}Users<span class="badge" id="bUsers">-</span></button>
+    <button class="a-nav" data-sec="activity">{{ icon('eye') }}Activity log</button>
+    <button class="a-nav" data-sec="layers">{{ icon('layers') }}Layers<span class="badge" id="bLayers">-</span></button>
+    <button class="a-nav" data-sec="notes">{{ icon('pin') }}Field notes<span class="badge" id="bNotes">-</span></button>
+    <button class="a-nav" data-sec="database">{{ icon('database') }}Database</button>
+    <div class="bottom">
+      <a class="a-nav" href="{{ url_for('dashboard') }}">{{ icon('map') }}Open the map</a>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="a-nav" type="submit">{{ icon('lock') }}Sign out ({{ user.username }})</button></form>
+    </div>
+  </aside>
+  <main class="a-main">
+    <section class="a-sec on" id="sec-overview">
+      <div class="a-top"><div><h1>Overview</h1><p>Platform usage and database status, live from PostgreSQL.</p></div><span class="tag-d admin">{{ icon('shield') }} administrator</span></div>
+      <div class="a-cards" id="cards"></div>
+      <div class="a-grid2">
+        <div class="a-panel"><h3>Activity over the last 14 days</h3><div style="height:280px"><canvas id="actChart"></canvas></div></div>
+        <div class="a-panel"><h3>Latest events</h3><table class="dtable" id="latest"></table></div>
+      </div>
+    </section>
+    <section class="a-sec" id="sec-users">
+      <div class="a-top"><div><h1>Users</h1><p>Registered accounts. Disable an account to block its access without deleting it.</p></div><input class="input-d" id="userSearch" placeholder="Search users..." style="max-width:260px"></div>
+      <div class="a-panel" style="overflow-x:auto"><table class="dtable" id="usersTable"></table></div>
+    </section>
+    <section class="a-sec" id="sec-activity">
+      <div class="a-top"><div><h1>Activity log</h1><p>Sign-ins, failed attempts, registrations, simulation views and admin actions.</p></div>
+        <div class="filters"><select class="sel" id="evFilter"><option value="">All events</option><option>login</option><option>login_failed</option><option>admin_login</option><option>admin_login_failed</option><option>register</option><option>simulation_view</option><option>layer_on</option><option>logout</option></select></div></div>
+      <div class="a-panel" style="overflow-x:auto"><table class="dtable" id="actTable"></table></div>
+    </section>
+    <section class="a-sec" id="sec-layers">
+      <div class="a-top"><div><h1>Layers</h1><p>Map catalogue stored in the <code>layers</code> table. Hide a layer to remove it from the public map, or choose which layers appear on start.</p></div></div>
+      <div class="a-panel" style="overflow-x:auto"><table class="dtable" id="layersTable"></table></div>
+    </section>
+    <section class="a-sec" id="sec-notes">
+      <div class="a-top"><div><h1>Field notes</h1><p>Notes saved by users on the map.</p></div></div>
+      <div class="a-panel" style="overflow-x:auto"><table class="dtable" id="notesTable"></table></div>
+    </section>
+    <section class="a-sec" id="sec-database">
+      <div class="a-top"><div><h1>Database</h1><p>Connection and schema of the platform database.</p></div></div>
+      <div class="a-cards" id="dbCards"></div>
+      <div class="a-panel"><h3>Tables</h3><div class="db-tables" id="dbTables"></div></div>
+      <div class="a-panel"><h3>Administration commands</h3>
+        <table class="dtable"><tbody>
+          <tr><td class="mono">python manage.py create-admin</td><td class="muted">Create or reset the single administrator account</td></tr>
+          <tr><td class="mono">python manage.py seed --force</td><td class="muted">Reload layers, simulations and results from <code>data/</code></td></tr>
+          <tr><td class="mono">python manage.py list-users</td><td class="muted">List all accounts</td></tr>
+          <tr><td class="mono">python manage.py db-info</td><td class="muted">Show the database in use</td></tr>
+        </tbody></table></div>
+    </section>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+{% endblock %}

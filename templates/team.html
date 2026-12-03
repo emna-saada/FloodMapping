@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Team · Flood Mapping of Jendouba{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Team</span>
+    <h1>The people behind the map</h1>
+    <p class="lede">{{ team.course }} · {{ team.institution }}</p>
+  </div>
+</section>
+<section class="section tight">
+  <div class="wrap">
+    {% set sp = team.supervisor %}
+    {% if sp %}
+    <div class="card reveal" style="display:flex;gap:28px;align-items:center;margin-bottom:40px;flex-wrap:wrap">
+      <div class="person"><div class="ph" style="margin:0">{% if asset_exists(sp.photo) %}<img src="{{ url_for('static', filename=sp.photo) }}" alt="{{ sp.name }}">{% else %}{{ sp.name[:1] }}{% endif %}</div></div>
+      <div><span class="eyebrow">Supervision</span><h2 style="margin:0">{{ sp.name }}</h2><p class="muted" style="margin:0">{{ sp.role }} · {{ sp.affiliation }}</p></div>
+    </div>
+    {% endif %}
+    <div class="grid c3">
+      {% for m in team.members %}
+      <div class="card person hover reveal d{{ loop.index0 % 3 }}">
+        <div class="ph">{% if m.photo and asset_exists(m.photo) %}<img src="{{ url_for('static', filename=m.photo) }}" alt="{{ m.name }}">{% else %}{{ m.name.split()|map('first')|join|upper }}{% endif %}</div>
+        <h3>{{ m.name }}</h3>
+        <div class="role">{{ m.role }}</div>
+        <p class="small">{{ m.bio }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

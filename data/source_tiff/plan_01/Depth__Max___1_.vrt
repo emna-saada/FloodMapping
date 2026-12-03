@@ -1,0 +1,32 @@
+<VRTDataset rasterXSize="2560" rasterYSize="2304">
+  <SRS dataAxisToSRSAxisMapping="1,2">PROJCS["Carthage / UTM zone 32N",GEOGCS["Carthage",DATUM["Carthage",SPHEROID["Clarke 1880 (IGN)",6378249.2,293.466021293627,AUTHORITY["EPSG","7011"]],AUTHORITY["EPSG","6223"]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",9],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH]]</SRS>
+  <GeoTransform>  4.3110336427380447e+05,  2.8027056513158627e+01,  0.0000000000000000e+00,  4.0867499709987342e+06,  0.0000000000000000e+00, -2.8027056513158627e+01</GeoTransform>
+  <VRTRasterBand dataType="Float32" band="1">
+    <Metadata>
+      <MDI key="STATISTICS_MAXIMUM">114.62371826172</MDI>
+      <MDI key="STATISTICS_MEAN">7.2907701706252</MDI>
+      <MDI key="STATISTICS_MINIMUM">0.0011138916015625</MDI>
+      <MDI key="STATISTICS_STDDEV">12.483734676102</MDI>
+    </Metadata>
+    <NoDataValue>-9999</NoDataValue>
+    <ColorInterp>Gray</ColorInterp>
+    <Histograms>
+      <HistItem>
+        <HistMin>0.0011138916015625</HistMin>
+        <HistMax>114.623718261719</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>3043|3319|3014|2824|2572|2046|2306|1439|1526|1136|1042|920|551|794|370|653|183|400|216|318|231|150|235|80|224|53|130|131|100|120|67|140|39|133|28|122|14|51|98|29|103|25|132|29|94|11|43|91|23|97|27|100|9|102|18|32|87|26|91|27|95|10|102|12|83|15|21|94|18|100|28|122|26|112|7|23|92|8|118|19|79|12|82|9|24|82|11|78|23|76|23|87|15|12|93|6|70|10|64|13|40|19|60|12|11|56|12|48|12|38|17|42|7|17|41|12|27|7|20|13|20|7|5|13|11|16|9|10|14|5|17|3|4|13|6|11|5|10|8|8|4|2|3|10|5|2|9|1|11|4|0|5|3|4|1|8|1|4|1|4|0|2|5|1|4|0|5|1|9|0|3|0|2|1|0|3|0|3|0|1|5|2|4|0|3|0|4|0|6|1|0|4|0|2|0|1|0|6|0|0|3|0|6|0|3|0|4|0|0|3|0|3|0|2|0|0|0|0|1|0|4|0|5|0|1|0|3|0|0|4|0|4|0|0|0|6|0|0|2|0|3|0|3|0|1|0|0|6|0|3|0|5|0|2|0|2</HistCounts>
+      </HistItem>
+    </Histograms>
+    <ComplexSource>
+      <SourceFilename relativeToVRT="1">Depth (Max) (1).Terrain.dem_jendouba1.tif</SourceFilename>
+      <SourceBand>1</SourceBand>
+      <SourceProperties RasterXSize="2560" RasterYSize="2304" DataType="Float32" BlockXSize="256" BlockYSize="256" />
+      <SrcRect xOff="0" yOff="0" xSize="2560" ySize="2304" />
+      <DstRect xOff="0" yOff="0" xSize="2560" ySize="2304" />
+      <NODATA>-9999</NODATA>
+    </ComplexSource>
+  </VRTRasterBand>
+</VRTDataset>

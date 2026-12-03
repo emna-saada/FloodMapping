@@ -1,0 +1,28 @@
+{
+ "bounds": [
+  [
+   36.45988642252736,
+   8.25095058063052
+  ],
+  [
+   36.52638642252736,
+   8.613182580630518
+  ]
+ ],
+ "vmin": 156.9,
+ "vmax": 826.6,
+ "legend": [
+  "#440154",
+  "#414487",
+  "#2a788e",
+  "#22a884",
+  "#7ad151",
+  "#fde725"
+ ],
+ "values": "wse_max_values.png",
+ "value_scale": 10,
+ "value_label": "Maximum water surface elevation",
+ "unit": "m a.s.l.",
+ "decimals": 1,
+ "legend_title": "Water surface elevation (m a.s.l.)"
+}

@@ -1,0 +1,51 @@
+{
+  "_help": "Fill this file when the AHP analysis is finished. The dashboard shows what is present and hides the rest.",
+  "ahp": {
+    "consistency_ratio": null,
+    "criteria": []
+  },
+  "susceptibility_classes": [],
+  "validation": {
+    "auc": null,
+    "note": ""
+  },
+  "hydraulic": {
+    "title": "Plan 01 - HEC-RAS maximum depth (flood plain)",
+    "flooded_area_km2": 22.44,
+    "max_depth_m": 37.61,
+    "mean_depth_m": 2.99,
+    "depth_classes": [
+      {
+        "name": "< 0.5 m",
+        "color": "#a8dcf5",
+        "area_km2": 2.56
+      },
+      {
+        "name": "0.5 - 1 m",
+        "color": "#5fb4e8",
+        "area_km2": 2.9
+      },
+      {
+        "name": "1 - 2 m",
+        "color": "#2a86d0",
+        "area_km2": 4.87
+      },
+      {
+        "name": "2 - 5 m",
+        "color": "#1558a8",
+        "area_km2": 8.32
+      },
+      {
+        "name": "5 - 10 m",
+        "color": "#0a2f7a",
+        "area_km2": 3.17
+      },
+      {
+        "name": "\u2265 10 m",
+        "color": "#6a1b9a",
+        "area_km2": 0.62
+      }
+    ],
+    "note": "Flood-plain statistics exclude detected permanent water bodies (5.00 km2, flat water surface, depth up to 114.6 m). Single maximum-depth raster: the animation is a reconstruction, not HEC-RAS time output."
+  }
+}

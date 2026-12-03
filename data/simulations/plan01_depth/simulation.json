@@ -1,0 +1,150 @@
+{
+ "id": "plan01_depth",
+ "title": "Plan 01 - flood progression (HEC-RAS based)",
+ "unit": "m",
+ "demo": false,
+ "bounds": [
+  [
+   36.45988642252736,
+   8.25095058063052
+  ],
+  [
+   36.52638642252736,
+   8.613182580630518
+  ]
+ ],
+ "vmin": 0,
+ "vmax": 10,
+ "classes": [
+  {
+   "label": "< 0.5 m",
+   "color": "#a8dcf5"
+  },
+  {
+   "label": "0.5 - 1 m",
+   "color": "#5fb4e8"
+  },
+  {
+   "label": "1 - 2 m",
+   "color": "#2a86d0"
+  },
+  {
+   "label": "2 - 5 m",
+   "color": "#1558a8"
+  },
+  {
+   "label": "5 - 10 m",
+   "color": "#0a2f7a"
+  },
+  {
+   "label": "\u2265 10 m",
+   "color": "#6a1b9a"
+  },
+  {
+   "label": "Permanent water body (assumed)",
+   "color": "#8fa7b3"
+  }
+ ],
+ "frames": [
+  {
+   "file": "frame_000.png",
+   "label": "Rising - 5 % of peak stage",
+   "stage": 0.05,
+   "area_km2": 0.51,
+   "max_depth": 0.26
+  },
+  {
+   "file": "frame_001.png",
+   "label": "Rising - 15 % of peak stage",
+   "stage": 0.15,
+   "area_km2": 2.77,
+   "max_depth": 2.0
+  },
+  {
+   "file": "frame_002.png",
+   "label": "Rising - 30 % of peak stage",
+   "stage": 0.3,
+   "area_km2": 6.49,
+   "max_depth": 5.02
+  },
+  {
+   "file": "frame_003.png",
+   "label": "Rising - 45 % of peak stage",
+   "stage": 0.45,
+   "area_km2": 10.14,
+   "max_depth": 9.29
+  },
+  {
+   "file": "frame_004.png",
+   "label": "Rising - 60 % of peak stage",
+   "stage": 0.6,
+   "area_km2": 13.68,
+   "max_depth": 13.81
+  },
+  {
+   "file": "frame_005.png",
+   "label": "Rising - 75 % of peak stage",
+   "stage": 0.75,
+   "area_km2": 17.3,
+   "max_depth": 18.53
+  },
+  {
+   "file": "frame_006.png",
+   "label": "Rising - 90 % of peak stage",
+   "stage": 0.9,
+   "area_km2": 20.98,
+   "max_depth": 24.57
+  },
+  {
+   "file": "frame_007.png",
+   "label": "Peak stage - maximum extent",
+   "stage": 1.0,
+   "area_km2": 22.34,
+   "max_depth": 37.61
+  },
+  {
+   "file": "frame_008.png",
+   "label": "Receding - 85 % of peak stage",
+   "stage": 0.85,
+   "area_km2": 19.72,
+   "max_depth": 22.48
+  },
+  {
+   "file": "frame_009.png",
+   "label": "Receding - 70 % of peak stage",
+   "stage": 0.7,
+   "area_km2": 16.09,
+   "max_depth": 16.83
+  },
+  {
+   "file": "frame_010.png",
+   "label": "Receding - 55 % of peak stage",
+   "stage": 0.55,
+   "area_km2": 12.57,
+   "max_depth": 12.3
+  },
+  {
+   "file": "frame_011.png",
+   "label": "Receding - 40 % of peak stage",
+   "stage": 0.4,
+   "area_km2": 8.93,
+   "max_depth": 7.78
+  },
+  {
+   "file": "frame_012.png",
+   "label": "Receding - 25 % of peak stage",
+   "stage": 0.25,
+   "area_km2": 5.25,
+   "max_depth": 3.88
+  }
+ ],
+ "values": "values.png",
+ "value_scale": 100,
+ "value_label": "Maximum depth",
+ "decimals": 2,
+ "legend_title": "Water depth",
+ "notice": "Reconstructed flood progression: derived from the HEC-RAS maximum depth and water-surface rasters (cells flood in order of their height above the nearest river as the stage rises to the peak, then recedes). The peak equals the HEC-RAS maximum; intermediate steps are not HEC-RAS time output.",
+ "description": "Plan 01: maximum depth over the whole event, animated as a stage-based reconstruction.",
+ "arrival": "arrival.png",
+ "arrival_scale": 1000
+}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Create an account · FloodMapping{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-art">{% include "_auth_art.html" %}
+    <span class="eyebrow" style="color:var(--teal-300)">Free account</span>
+    <h2>Join the platform</h2>
+    <ul><li>Open the 2D map and the 3D globe</li><li>Run the flood simulation step by step</li><li>Save field notes to your account</li></ul>
+  </div>
+  <div class="auth-form">
+    <form class="form-card" method="post" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <h1>Create an account</h1>
+      <p class="sub">It takes 30 seconds.</p>
+      <div class="row2">
+        <div class="field"><label for="fn">Full name</label><input class="input" id="fn" name="full_name" value="{{ form.full_name }}" autocomplete="name"></div>
+        <div class="field"><label for="org">Organisation</label><input class="input" id="org" name="organisation" value="{{ form.organisation }}" placeholder="optional"></div>
+      </div>
+      <div class="field"><label for="u">Username</label><input class="input" id="u" name="username" value="{{ form.username }}" required minlength="3" maxlength="40" autocomplete="username"><span class="hint">3–40 letters, digits, dots or underscores</span></div>
+      <div class="field"><label for="e">E-mail</label><input class="input" id="e" type="email" name="email" value="{{ form.email }}" required autocomplete="email"></div>
+      <div class="field"><label for="p">Password</label><div class="pw-wrap"><input class="input" id="p" type="password" name="password" required minlength="8" autocomplete="new-password" data-pw-meter><button type="button" data-pw-toggle aria-label="Show password">{{ icon('eye') }}</button></div><div class="meter-pw"><i></i></div></div>
+      <div class="field"><label for="p2">Confirm password</label><input class="input" id="p2" type="password" name="password2" required autocomplete="new-password"></div>
+      <button class="btn block" type="submit">Create my account</button>
+      <p class="form-foot">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

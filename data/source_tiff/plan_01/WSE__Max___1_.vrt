@@ -1,0 +1,32 @@
+<VRTDataset rasterXSize="2560" rasterYSize="2304">
+  <SRS dataAxisToSRSAxisMapping="1,2">PROJCS["Carthage / UTM zone 32N",GEOGCS["Carthage",DATUM["Carthage",SPHEROID["Clarke 1880 (IGN)",6378249.2,293.466021293627,AUTHORITY["EPSG","7011"]],AUTHORITY["EPSG","6223"]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",9],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH]]</SRS>
+  <GeoTransform>  4.3110336427380447e+05,  2.8027056513158627e+01,  0.0000000000000000e+00,  4.0867499709987342e+06,  0.0000000000000000e+00, -2.8027056513158627e+01</GeoTransform>
+  <VRTRasterBand dataType="Float32" band="1">
+    <Metadata>
+      <MDI key="STATISTICS_MAXIMUM">826.64147949219</MDI>
+      <MDI key="STATISTICS_MEAN">232.08037801745</MDI>
+      <MDI key="STATISTICS_MINIMUM">144.50260925293</MDI>
+      <MDI key="STATISTICS_STDDEV">151.35174008675</MDI>
+    </Metadata>
+    <NoDataValue>-9999</NoDataValue>
+    <ColorInterp>Gray</ColorInterp>
+    <Histograms>
+      <HistItem>
+        <HistMin>144.50260925293</HistMin>
+        <HistMax>826.641479492188</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>3|6|80|72|2018|1551|769|2152|1954|1935|1655|2503|1923|6597|1938|936|441|152|56|49|20|23|16|13|7|5|3|4|6|4|3|3|0|1|2|3|4|3|1|0|0|3914|22|16|16|4|3|4|7|7|6|5|6|8|5|5|2|0|2|5|3|4|3|2|3|6|828|17|8|5|8|7|4|5|6|5|6|3|5|5|5|7|5|6|6|6|5|4|7|8|5|6|7|6|9|4|6|2|7|4|3|3|4|6|7|5|9|7|7|11|12|10|8|9|9|10|7|10|7|6|5|6|8|6|8|10|5|9|9|8|8|5|7|7|6|5|5|8|5|7|5|5|5|6|9|2|3|3|3|3|3|5|4|6|3|3|2|3|3|4|2|4|4|1|1|2|3|3|5|3|3|3|4|4|8|10|12|8|2|2|2|1|1|2|2|237|586|44|21|13|6|16|10|10|4|8|3|4|2|3|1|1|1|2|1|1|3|2|2|2|1|4|6|4|8|2|5|7|4|10|34|23|37|11|4|10|20|11|15|20|7|8|2|5|6|10|15|43|13|37|19|10|8|8|9|9|12|18|26|27|27|25|17|15|13|870</HistCounts>
+      </HistItem>
+    </Histograms>
+    <ComplexSource>
+      <SourceFilename relativeToVRT="1">WSE (Max) (1).Terrain.dem_jendouba1.tif</SourceFilename>
+      <SourceBand>1</SourceBand>
+      <SourceProperties RasterXSize="2560" RasterYSize="2304" DataType="Float32" BlockXSize="256" BlockYSize="256" />
+      <SrcRect xOff="0" yOff="0" xSize="2560" ySize="2304" />
+      <DstRect xOff="0" yOff="0" xSize="2560" ySize="2304" />
+      <NODATA>-9999</NODATA>
+    </ComplexSource>
+  </VRTRasterBand>
+</VRTDataset>

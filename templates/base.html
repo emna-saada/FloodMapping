@@ -1,0 +1,73 @@
+{% from "_macros.html" import icon, brandmark %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Flood Mapping of Jendouba{% endblock %}</title>
+  <meta name="description" content="Flood mapping of the Medjerda floodplain in Jendouba, Tunisia: GIS processing, HEC-RAS 2D hydraulic modelling and an interactive 2D/3D web platform.">
+  <meta name="theme-color" content="#0a1a2f">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="page-{{ page }}">
+<a class="skip" href="#main">Skip to content</a>
+{% block header %}
+<header class="site-header" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="Flood Mapping of Jendouba - home">
+      {{ brandmark() }}
+      <span><strong>FloodMapping</strong><small>Jendouba · Medjerda floodplain</small></span>
+    </a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" data-nav-toggle><span></span></button>
+    <nav class="nav" aria-label="Main">
+      <a href="{{ url_for('home') }}" class="{{ 'on' if page=='home' }}">Overview</a>
+      <a href="{{ url_for('method') }}" class="{{ 'on' if page=='method' }}">Method</a>
+      <a href="{{ url_for('results') }}" class="{{ 'on' if page=='results' }}">Results</a>
+      <a href="{{ url_for('team') }}" class="{{ 'on' if page=='team' }}">Team</a>
+      <span class="sep"></span>
+      {% if user %}
+        {% if user.is_admin %}<a href="{{ url_for('admin_console') }}" class="{{ 'on' if page=='admin' }}">Admin</a>{% endif %}
+        <a href="{{ url_for('dashboard') }}" class="btn sm">{{ icon('map') }} Open map</a>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="link user-chip" type="submit" title="Sign out"><span class="avatar">{{ user.username[:2] }}</span>Sign out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="{{ 'on' if page=='login' }}">Sign in</a>
+        <a href="{{ url_for('dashboard') }}" class="btn sm">{{ icon('map') }} Open map</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% endblock %}
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}<div class="flashes" role="status">{% for cat, m in msgs %}<div class="flash {{ cat }}"><span>{{ m }}</span><button aria-label="Dismiss" onclick="this.parentNode.remove()">&times;</button></div>{% endfor %}</div>{% endif %}
+{% endwith %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+{% block footer %}
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="{{ url_for('home') }}">{{ brandmark() }}<span><strong>FloodMapping</strong><small>Jendouba · Medjerda floodplain</small></span></a>
+        <p style="margin-top:16px;max-width:30em">Academic flood-mapping project: GIS processing of the course dataset, HEC-RAS 2D hydraulic modelling and an interactive 2D/3D decision-support platform.</p>
+      </div>
+      <div><h4>Project</h4><a href="{{ url_for('home') }}">Overview</a><a href="{{ url_for('method') }}">Method</a><a href="{{ url_for('results') }}">Results</a><a href="{{ url_for('team') }}">Team</a></div>
+      <div><h4>Platform</h4><a href="{{ url_for('dashboard') }}">Interactive map</a>{% if allow_registration %}<a href="{{ url_for('register') }}">Create an account</a>{% endif %}<a href="{{ url_for('login') }}">Sign in</a><a href="{{ url_for('admin_login') }}">Administrator</a></div>
+      <div><h4>Stack</h4><a href="https://www.hec.usace.army.mil/software/hec-ras/" rel="noopener">HEC-RAS 7.0.2</a><a href="https://qgis.org" rel="noopener">QGIS</a><a href="https://cesium.com/platform/cesiumjs/" rel="noopener">CesiumJS</a><a href="https://leafletjs.com" rel="noopener">Leaflet</a></div>
+    </div>
+    <div class="foot-bottom"><span>&copy; {{ year }} FloodMapping team · Jendouba, Tunisia</span><span>Flood maps are decision-support material from an academic model, not official forecasts.</span></div>
+  </div>
+</footer>
+{% endblock %}
+<script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,216 @@
+{
+  "center": [
+    36.557363,
+    8.63291
+  ],
+  "zoom": 10,
+  "groups": [
+    {
+      "name": "Study area and hydrography",
+      "layers": [
+        {
+          "id": "study_area",
+          "title": "Study area - Jendouba",
+          "type": "vector",
+          "file": "study_area.geojson",
+          "geometry": "polygon",
+          "style": {
+            "color": "#0b3c5d",
+            "weight": 3,
+            "fillOpacity": 0.03
+          },
+          "visible": true,
+          "popup_title": "Study area",
+          "fields": {
+            "GOUV_FR": "Governorate",
+            "KM2": "Area (km2)"
+          }
+        },
+        {
+          "id": "river_network",
+          "title": "River network",
+          "type": "vector",
+          "file": "river_network.geojson",
+          "geometry": "line",
+          "style": {
+            "color": "#1f78b4",
+            "weight": 1.6,
+            "animate": true
+          },
+          "visible": true,
+          "popup_title": "Watercourse",
+          "fields": {
+            "LIB_FR": "Name",
+            "ORD_STR": "Strahler order",
+            "CODE": "Code"
+          }
+        },
+        {
+          "id": "dams",
+          "title": "Dams",
+          "type": "vector",
+          "file": "dams.geojson",
+          "geometry": "polygon",
+          "style": {
+            "color": "#08306b",
+            "weight": 1.5,
+            "fillColor": "#2b8cbe",
+            "fillOpacity": 0.7
+          },
+          "visible": true,
+          "popup_title": "Dam",
+          "fields": {
+            "LIB_FR": "Name",
+            "CODE": "Code",
+            "CAPACITE": "Capacity (Mm3)",
+            "APPORTM": "Mean inflow (Mm3)",
+            "COTERET": "Retention level (m)",
+            "COTEPHE": "Highest water level (m)",
+            "ETAT_TRA": "Status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Flood results (Plan 01, HEC-RAS)",
+      "layers": [
+        {
+          "id": "depth_max",
+          "title": "Maximum water depth",
+          "type": "raster",
+          "file": "depth_max.png",
+          "meta": "depth_max.json",
+          "opacity": 0.85,
+          "visible": false,
+          "three_d": true
+        },
+        {
+          "id": "wse_max",
+          "title": "Maximum water surface elevation",
+          "type": "raster",
+          "file": "wse_max.png",
+          "meta": "wse_max.json",
+          "opacity": 0.8,
+          "visible": false,
+          "three_d": true
+        },
+        {
+          "id": "contour_bands",
+          "title": "Depth contour band (HEC-RAS)",
+          "type": "vector",
+          "file": "contour_bands.geojson",
+          "geometry": "polygon",
+          "visible": false,
+          "three_d": true,
+          "style": {
+            "color": "#6a1b9a",
+            "weight": 1.5,
+            "fillColor": "#6a1b9a",
+            "fillOpacity": 0.35
+          },
+          "popup_title": "Depth band",
+          "fields": {
+            "Name": "Band",
+            "RangeMin": "From (m)",
+            "RangeMax": "To (m)",
+            "Area_km2": "Area (km2)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settlements and works",
+      "layers": [
+        {
+          "id": "localities",
+          "title": "Localities",
+          "type": "vector",
+          "file": "localities.geojson",
+          "geometry": "point",
+          "style": {
+            "color": "#7a1f1f",
+            "radius": 6
+          },
+          "visible": true,
+          "popup_title": "Locality",
+          "fields": {
+            "LIB_FR": "Name",
+            "CODE": "Code"
+          }
+        },
+        {
+          "id": "infrastructure",
+          "title": "Watershed management works",
+          "type": "vector",
+          "file": "infrastructure.geojson",
+          "geometry": "polygon",
+          "style": {
+            "color": "#6a3d9a",
+            "weight": 1,
+            "fillOpacity": 0.35
+          },
+          "visible": false,
+          "popup_title": "Management works",
+          "fields": {
+            "TYPE": "Type",
+            "NOM_GOUVER": "Governorate",
+            "SUPERFICIE": "Area (ha)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conditioning factors",
+      "layers": [
+        {
+          "id": "lulc",
+          "title": "Land use / land cover",
+          "type": "vector",
+          "file": "lulc.geojson",
+          "geometry": "polygon",
+          "category": "LEGEND",
+          "style": {
+            "weight": 0.4,
+            "fillOpacity": 0.55
+          },
+          "visible": false,
+          "popup_title": "Land cover",
+          "fields": {
+            "LEGEND": "Class"
+          },
+          "three_d": false
+        },
+        {
+          "id": "lithology",
+          "title": "Lithology",
+          "type": "vector",
+          "file": "lithology.geojson",
+          "geometry": "polygon",
+          "category": "DES_PET",
+          "style": {
+            "weight": 0.4,
+            "fillOpacity": 0.5
+          },
+          "visible": false,
+          "popup_title": "Lithology",
+          "fields": {
+            "DES_PET": "Description"
+          },
+          "three_d": false
+        },
+        {
+          "id": "dem",
+          "title": "Digital elevation model",
+          "type": "raster",
+          "file": "dem.png",
+          "meta": "dem.json",
+          "opacity": 0.65,
+          "visible": false,
+          "legend": "Elevation (m a.s.l.)",
+          "unit": "m",
+          "three_d": false
+        }
+      ]
+    }
+  ]
+}

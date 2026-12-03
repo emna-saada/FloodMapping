@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Administrator · FloodMapping{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-art admin">{% include "_auth_art.html" %}
+    <span class="eyebrow" style="color:#d6b4f0">Restricted area</span>
+    <h2>Administrator console</h2>
+    <ul><li>Platform usage overview</li><li>User accounts: enable, disable, remove</li><li>Activity and security log</li><li>Layer publishing and database status</li></ul>
+  </div>
+  <div class="auth-form">
+    <form class="form-card" method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <span class="admin-badge">{{ icon('shield') }} Admin only</span>
+      <h1>Administrator sign-in</h1>
+      <p class="sub">Only the platform administrator account can sign in here.</p>
+      <div class="field"><label for="u">Admin username</label><input class="input" id="u" name="username" required autofocus autocomplete="username"></div>
+      <div class="field"><label for="p">Password</label><div class="pw-wrap"><input class="input" id="p" type="password" name="password" required autocomplete="current-password"><button type="button" data-pw-toggle aria-label="Show password">{{ icon('eye') }}</button></div></div>
+      <button class="btn block dark" type="submit">{{ icon('lock') }} Enter the console</button>
+      <p class="form-foot"><a href="{{ url_for('login') }}">← Regular sign-in</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, brandmark %}
+{% block title %}Interactive map · FloodMapping{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="app" id="app">
+  <!-- top bar -->
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">{{ brandmark() }}<span><strong>FloodMapping</strong><small>Jendouba · interactive map</small></span></a>
+    <div class="seg view-seg" id="viewSeg" role="group" aria-label="View mode">
+      <button data-mode="2d" class="on">{{ icon('map') }}<span>2D map</span></button>
+      <button data-mode="3d">{{ icon('globe') }}<span>3D globe</span></button>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn" id="btnHelp" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+      {% if user.is_admin %}<a class="icon-btn wide" href="{{ url_for('admin_console') }}">{{ icon('shield') }}<span>Admin</span></a>{% endif %}
+      <div class="who"><span class="avatar">{{ user.username[:2] }}</span><span class="who-name">{{ user.username }}</span></div>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="icon-btn wide" type="submit">Sign out</button></form>
+    </div>
+  </header>
+
+  <!-- sidebar -->
+  <aside class="side" id="side">
+    <nav class="rail" role="tablist" aria-label="Panels">
+      <button class="rail-btn on" data-tab="layers" role="tab" title="Layers">{{ icon('layers') }}<span>Layers</span></button>
+      <button class="rail-btn" data-tab="sim" role="tab" title="Flood simulation">{{ icon('wave') }}<span>Simulation</span></button>
+      <button class="rail-btn" data-tab="analysis" role="tab" title="Analysis">{{ icon('chart') }}<span>Analysis</span></button>
+      <button class="rail-btn" data-tab="notes" role="tab" title="My notes">{{ icon('pin') }}<span>Notes</span></button>
+      <button class="rail-btn collapse" id="btnCollapse" title="Collapse panel" aria-label="Collapse panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
+    </nav>
+    <div class="panel">
+      <section class="pane on" id="pane-layers">
+        <header class="pane-head"><h2>Map layers</h2><p>Turn layers on, adjust opacity and click any feature for details.</p>
+          <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="layerSearch" placeholder="Filter layers..." aria-label="Filter layers"></div>
+        </header>
+        <div id="layerList" class="pane-body"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      </section>
+
+      <section class="pane" id="pane-sim">
+        <header class="pane-head"><h2>Flood simulation</h2><p>HEC-RAS Plan 01: the water rising to the peak and receding.</p></header>
+        <div class="pane-body">
+          <label class="fld"><span>Scenario</span><select id="simSelect" class="sel"></select></label>
+          <div class="notice" id="simNotice" hidden></div>
+          <div class="sim-now card-lite">
+            <div><span>Step</span><strong id="sNowLabel">-</strong></div>
+            <div class="sim-now-grid">
+              <div><span>Flooded</span><strong id="sNowArea">-</strong></div>
+              <div><span>Max depth</span><strong id="sNowDepth">-</strong></div>
+              <div><span>Stage</span><strong id="sNowStage">-</strong></div>
+            </div>
+          </div>
+          <label class="fld"><span>Water opacity <output id="opOut">85%</output></span><input type="range" id="simOpacity" min="0.2" max="1" step="0.05" value="0.85" class="range"></label>
+          <label class="sw"><input type="checkbox" id="hoverRead" checked><i></i><span>Live depth under cursor (2D)</span></label>
+          <div class="only3d">
+            <h3 class="mini-h">3D options</h3>
+            <label class="fld"><span>Vertical exaggeration <output id="exOut">2×</output></span><input type="range" id="exagg" min="1" max="6" step="0.5" value="2" class="range"></label>
+            <label class="sw"><input type="checkbox" id="bldg"><i></i><span>3D buildings (OpenStreetMap)</span></label>
+            <label class="sw"><input type="checkbox" id="orbit"><i></i><span>Auto-orbit camera</span></label>
+          </div>
+          <h3 class="mini-h">Depth legend</h3>
+          <div id="simLegend" class="legend-list"></div>
+          <p class="small muted" id="simDesc"></p>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-analysis">
+        <header class="pane-head"><h2>Analysis and indices</h2><p>Results stored in the database for Plan 01.</p></header>
+        <div class="pane-body" id="analysisBox"></div>
+      </section>
+
+      <section class="pane" id="pane-notes">
+        <header class="pane-head"><h2>My field notes</h2><p>Saved to your account. Click "Pick on map" and then a location.</p></header>
+        <div class="pane-body">
+          <textarea id="noteText" class="input-d" rows="3" maxlength="500" placeholder="Observation, question, field remark..."></textarea>
+          <div class="note-actions"><button class="btn-d ghost" id="notePick">{{ icon('pin') }} Pick on map</button><button class="btn-d" id="noteSave">Save note</button></div>
+          <p class="small muted" id="notePos">Location: map centre</p>
+          <ul id="noteList" class="notes"></ul>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- stage -->
+  <section class="stage" id="stage">
+    <div id="map" class="mapbox"></div>
+    <div id="cesium" class="mapbox" hidden></div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="tools-r">
+      <div class="tool-stack">
+        <button class="tbtn" id="zIn" title="Zoom in" aria-label="Zoom in">+</button>
+        <button class="tbtn" id="zOut" title="Zoom out" aria-label="Zoom out">&minus;</button>
+      </div>
+      <div class="tool-stack">
+        <button class="tbtn" id="btnHome" title="Recentre on Jendouba" aria-label="Recentre">{{ icon('mountain') }}</button>
+        <button class="tbtn" id="btnFit" title="Zoom to flood extent" aria-label="Zoom to flood extent">{{ icon('drop') }}</button>
+        <button class="tbtn" id="btnFull" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <div class="basemaps" id="basemaps"></div>
+    </div>
+
+    <div class="coords" id="coords">36.5574, 8.6329</div>
+    <div class="hover-tip" id="hoverTip" hidden></div>
+    <div class="banner" id="banner" hidden></div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="loader" id="loader"><div class="ring"></div><span>Loading map data...</span></div>
+
+    <!-- simulation dock -->
+    <div class="dock" id="dock">
+      <div class="dock-main">
+        <div class="dock-ctrl">
+          <button class="pbtn" id="btnPrev" title="Previous step (←)" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button>
+          <button class="pbtn main" id="btnPlay" title="Play / pause (space)" aria-label="Play or pause"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button>
+          <button class="pbtn" id="btnNext" title="Next step (→)" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg></button>
+        </div>
+        <div class="dock-time">
+          <div class="dock-label"><span class="phase" id="phase">Rising</span><strong id="frameLabel">-</strong><span class="count" id="frameCount"></span></div>
+          <div class="scrub" id="scrub">
+            <svg class="spark" id="spark" preserveAspectRatio="none"></svg>
+            <div class="ticks" id="ticks"></div>
+            <input type="range" id="frameRange" min="0" max="0" value="0" step="0.001" aria-label="Simulation step">
+          </div>
+        </div>
+        <div class="dock-opts">
+          <select id="speed" class="sel sm" title="Playback speed" aria-label="Playback speed"><option value="1800">0.5×</option><option value="1100" selected>1×</option><option value="600">2×</option><option value="300">4×</option></select>
+          <button class="pbtn sm on" id="btnLoop" title="Loop" aria-label="Loop playback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+        </div>
+      </div>
+      <div class="dock-legend" id="dockLegend"></div>
+    </div>
+
+    <div class="modal" id="helpModal" hidden>
+      <div class="modal-card"><h3>Keyboard shortcuts</h3>
+        <table><tr><td><kbd>Space</kbd></td><td>Play / pause the simulation</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next step</td></tr><tr><td><kbd>2</kbd> <kbd>3</kbd></td><td>Switch to 2D map / 3D globe</td></tr><tr><td><kbd>F</kbd></td><td>Zoom to the flood extent</td></tr><tr><td><kbd>[</kbd></td><td>Collapse / expand the panel</td></tr><tr><td><kbd>?</kbd></td><td>Show this help</td></tr></table>
+        <button class="btn-d" data-close>Got it</button></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

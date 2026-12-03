@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% set hy = s.hydraulic %}{% set ex = s.exposure %}{% set hr = s.project.hecras %}
+{% block title %}Results · Flood Mapping of Jendouba{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Results and interpretation</span>
+    <h1>What the flood looks like</h1>
+    <p class="lede">Indices from the HEC-RAS Plan 01 results crossed with the GIS layers: how much land floods, how deep, what is on that land and who lives nearby.</p>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap">
+    <div class="grid c4">
+      <div class="card reveal"><div class="ico">{{ icon('drop') }}</div><span class="muted small">Flooded floodplain</span><div class="big" data-count="{{ hy.flooded_area_km2 }}" data-dec="2">{{ hy.flooded_area_km2 }}<small>km²</small></div><p class="small">plus {{ ex.permanent_water_km2 }} km² of permanent water bodies, kept separate</p></div>
+      <div class="card reveal d1"><div class="ico teal">{{ icon('chart') }}</div><span class="muted small">Mean / median depth</span><div class="big">{{ hy.mean_depth_m }}<small>m</small></div><p class="small">median {{ ex.depth_percentiles_m['50'] }} m · P90 {{ ex.depth_percentiles_m['90'] }} m</p></div>
+      <div class="card reveal d2"><div class="ico amber">{{ icon('alert') }}</div><span class="muted small">Area deeper than 1 m</span><div class="big">{{ (ex.share_over_1m*100)|round(1) }}<small>%</small></div><p class="small">{{ (ex.share_over_0_5m*100)|round|int }}% deeper than 0.5 m · {{ (ex.share_over_2m*100)|round|int }}% deeper than 2 m</p></div>
+      <div class="card reveal d3"><div class="ico violet">{{ icon('wave') }}</div><span class="muted small">Peak inflow</span><div class="big">{{ "{:,}".format(hr.hydrograph.peak_q) }}<small>m³/s</small></div><p class="small">hour {{ hr.hydrograph.peak_hour }} of {{ hr.hydrograph.hours|length - 1 }}, {{ (hr.mass_balance.inflow_1000m3/1000)|round|int }} Mm³ in total</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight alt">
+  <div class="wrap grid c2">
+    <div class="chart-card reveal"><header><h3>Area per depth class</h3><span>km² · Plan 01 maximum</span></header><div class="chart-box"><canvas id="depthChart"></canvas></div>
+      <div class="interp">The <b>2–5 m</b> class is the largest ({{ hy.depth_classes[3].area_km2 }} km²): the valley floor fills like a basin rather than being covered by a thin sheet of water. Shallow water (&lt; 1 m) covers only {{ (hy.depth_classes[0].area_km2 + hy.depth_classes[1].area_km2)|round(1) }} km², along the margins.</div></div>
+    <div class="chart-card reveal d1"><header><h3>Indicative hazard level</h3><span>share of flooded area by depth threshold</span></header><div class="chart-box"><canvas id="hazardChart"></canvas></div>
+      <div class="interp">Using the usual depth thresholds (0.5 m unsafe for vehicles, 1 m dangerous for most people, 2 m damaging to buildings), <b>{{ ((ex.share_over_1m)*100)|round|int }}% of the flooded area is high or very high hazard</b>. Depth alone does not account for velocity, so this is an indicative classification.</div></div>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap split wide-l">
+    <div class="chart-card reveal"><header><h3>Flood progression</h3><span>flooded area per step of the reconstruction</span></header><div class="chart-box lg"><canvas id="progressChart"></canvas></div>
+      <div class="interp">The flooded area grows almost linearly with the river stage: from {{ s.frames[0].area_km2 }} km² at 5% of the peak stage to {{ s.frames[7].area_km2 }} km² at the peak. The plain has no single overflow threshold; water spreads steadily from the channel outward. <i>Steps come from the stage-based reconstruction, not from HEC-RAS time output.</i></div></div>
+    <div class="reveal d1">
+      <span class="eyebrow">Settlements</span>
+      <h3>Distance from each locality to the flood edge</h3>
+      <ul class="near" style="margin-top:14px">
+        {% for p in ex.localities %}<li>{{ icon('pin') }}<b>{{ p.name }}</b><span class="km {{ 'hot' if p.km < 1 else ('warm' if p.km < 5 else '') }}">{{ p.km }} km</span></li>{% endfor %}
+      </ul>
+      <p class="small muted" style="margin-top:12px">Measured from the locality point to the nearest flooded cell (about 28 m cells). Oued Meliz and Ghardimaou lie on the Medjerda terraces and should come first in any warning plan.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section tight alt">
+  <div class="wrap grid c2">
+    <div class="chart-card reveal"><header><h3>Land cover inside the flood extent</h3><span>km² flooded per class</span></header><div class="chart-box lg"><canvas id="lulcChart"></canvas></div>
+      <div class="interp"><b>Irrigated crops make up {{ (ex.land_cover[0].share*100)|round|int }}%</b> of the flooded area ({{ ex.land_cover[0].area_km2 }} km²). The flood hits the most productive farmland of the governorate first. Built-up land covers only {{ (ex.land_cover|selectattr('name','equalto','Terrains construits')|first).area_km2 }} km²: the towns lie just outside the modelled extent, which makes their distance to the flood edge the key indicator (right).</div></div>
+    <div class="reveal d1">
+      <div class="chart-card"><header><h3>Lithology under the flooded area</h3><span>top formations</span></header>
+        <table class="table"><tbody>
+          {% for r in ex.lithology[:6] %}<tr><td class="small">{{ r.name }}</td><td style="width:42%"><div class="bar-inline"><div class="track"><i style="width:{{ (r.share*100)|round(1) }}%"></i></div><span class="small">{{ r.area_km2 }} km²</span></div></td></tr>{% endfor %}
+        </tbody></table>
+        <div class="interp"><b>{{ (ex.lithology[0].share*100)|round|int }}%</b> of the flooded area lies on clays, silts, sands and conglomerates, the loose deposits that fill the Medjerda valley. The modelled flood matches the geological floodplain, which supports the result.</div>
+      </div>
+      <div class="chart-card" style="margin-top:22px"><header><h3>Dams and the flood</h3><span>distance to flood edge</span></header>
+        <table class="table"><thead><tr><th>Dam</th><th class="num">Capacity</th><th>Status</th><th class="num">Distance</th></tr></thead><tbody>
+          {% for d in ex.dams[:6] %}<tr><td><b>{{ d.name }}</b></td><td class="num">{{ d.capacity_mm3|round(1) }} Mm³</td><td><span class="pill {{ 'teal' if d.status=='Existant' else 'amber' }}">{{ 'existing' if d.status=='Existant' else 'planned' }}</span></td><td class="num">{{ d.km }} km</td></tr>{% endfor %}
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap">
+    <div class="section-head reveal"><span class="eyebrow">Reading the results</span><h2>Interpretation and limits</h2></div>
+    <div class="grid c3">
+      <div class="card reveal"><h3>A basin-filling flood</h3><p>The depth distribution (median {{ ex.depth_percentiles_m['50'] }} m, P75 {{ ex.depth_percentiles_m['75'] }} m) shows the valley floor storing water. Water reaches the plain through low points along the channel and fills it. Protection measures should target those entry points rather than the whole bank.</p></div>
+      <div class="card reveal d1"><h3>Agriculture carries the cost</h3><p>Nearly two thirds of the inundated land is irrigated farmland. Economically, the impact would be crop and irrigation-infrastructure losses more than direct damage to housing.</p></div>
+      <div class="card reveal d2"><h3>Know the limits</h3><p>A 100 m mesh, a design hydrograph with no gauge calibration and maximum-only exports mean the results show relative hazard, not a forecast. Depth outliers above {{ ex.depth_percentiles_m['99'] }} m (P99) are artefacts of the DEM and the reservoirs.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>window.SUMMARY = {{ s|tojson }};</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endblock %}

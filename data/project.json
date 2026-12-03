@@ -1,0 +1,62 @@
+{
+  "_about": "Project facts used by the website and seeded into the database (result set 'project'). Source: HEC-RAS executive report (Plan 01) and the team's GIS workflow.",
+  "study_area": {"name": "Jendouba Governorate", "river": "Medjerda", "focus": "Bou Salem - Ghardimaou valley floor", "crs": "Carthage / UTM zone 32N (EPSG:22332)", "web_crs": "WGS 84 (EPSG:4326)"},
+  "hecras": {
+    "software": "HEC-RAS 7.0.2 (USACE)",
+    "upgrade_reason": "HEC-RAS 5.0.3 crashed on Windows 10/11 with a GDAL initialisation error (OSGeo.GDAL GdalPINVOKE). Version 7.0.2 fixed it and added 2D mesh editing and a 3D viewer in RAS Mapper.",
+    "plan": "Plan_01 (geometry Jendouba_2D, 2D flow area Bouselem_zone)",
+    "mesh": {"dx_m": 100, "dy_m": 100, "cells": 178902},
+    "solver": "2D unsteady, PARDISO direct solver",
+    "time_step_s": 10,
+    "mapping_interval_h": 1,
+    "boundaries": [
+      {"name": "Upstream_Inflow", "type": "Flow hydrograph", "detail": "Medjerda valley entry, energy-grade slope 0.002 for flow distribution"},
+      {"name": "Downstream_Exit", "type": "Normal depth", "detail": "Valley outlet, friction slope 0.0002 - 0.001"}
+    ],
+    "hydrograph": {
+      "unit": "m3/s",
+      "hours": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],
+      "q": [100,150,250,450,750,1200,1800,2400,3100,3800,4500,4400,4100,3700,3200,2700,2200,1800,1400,1100,850,650,500,400,320,250,200,160,130,110,100],
+      "peak_q": 4500, "peak_hour": 10, "base_q": 100,
+      "note": "Hours 26-29 were not listed in the report; they are interpolated between 250 and 100 m3/s for the chart."
+    },
+    "mass_balance": {"inflow_1000m3": 164197, "error_1000m3": 0.7737, "error_pct": 0.000471},
+    "manning": [
+      {"id": 0, "class": "NoData (unmapped)", "n": 0.035},
+      {"id": 1, "class": "Agroforestry", "n": 0.060},
+      {"id": 2, "class": "Dry orchards", "n": 0.050},
+      {"id": 3, "class": "Annual crops", "n": 0.040},
+      {"id": 4, "class": "Mixed crops", "n": 0.045},
+      {"id": 5, "class": "Irrigated crops", "n": 0.040},
+      {"id": 6, "class": "Dense forest", "n": 0.120},
+      {"id": 7, "class": "Fallow land", "n": 0.035},
+      {"id": 8, "class": "Pasture and grassland", "n": 0.035},
+      {"id": 9, "class": "Built-up land", "n": 0.150},
+      {"id": 10, "class": "Bare land", "n": 0.030},
+      {"id": 11, "class": "Wetlands", "n": 0.035}
+    ],
+    "exports": ["Depth (Max) GeoTIFF", "WSE (Max) GeoTIFF", "Contour band polygons (shapefile)", "Plan_01.db (RAS Mapper tiles)"]
+  },
+  "ahp": {
+    "consistency_ratio": null,
+    "criteria": [
+      {"name": "Elevation", "weight": 0.15},
+      {"name": "Distance to rivers", "weight": 0.15},
+      {"name": "Flow accumulation", "weight": 0.15},
+      {"name": "Rainfall", "weight": 0.15},
+      {"name": "Slope", "weight": 0.10},
+      {"name": "Topographic wetness index", "weight": 0.10},
+      {"name": "Drainage density", "weight": 0.08},
+      {"name": "Land use / land cover", "weight": 0.07},
+      {"name": "Soil / lithology", "weight": 0.05}
+    ]
+  },
+  "workflow": [
+    {"step": "Raw data", "tool": "Professor's dataset", "text": "DEM, governorate limit, river network, dams, localities, land use, lithology and watershed works, all in Carthage UTM 32N."},
+    {"step": "Preparation", "tool": "QGIS", "text": "Checked projections, repaired geometries, clipped the layers to the study area, fixed attribute tables and extracted the fields we needed."},
+    {"step": "Mapping", "tool": "ArcGIS", "text": "Built the thematic maps and conditioning factors (elevation, slope, distance to rivers, land cover, lithology) and the AHP weighting."},
+    {"step": "Hydraulic model", "tool": "HEC-RAS 7.0.2", "text": "2D unsteady model of the Medjerda floodplain: 100 m mesh, Manning's n from land cover, 30-hour flood hydrograph."},
+    {"step": "Web conversion", "tool": "Python + QGIS", "text": "Reprojected everything to WGS 84, simplified the vectors to GeoJSON and turned the GeoTIFFs into web overlays and animation frames."},
+    {"step": "Platform", "tool": "Flask, Leaflet, CesiumJS, PostgreSQL", "text": "Interactive 2D map, 3D globe, flood simulation player, accounts and an admin console backed by PostgreSQL."}
+  ]
+}

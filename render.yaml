@@ -1,0 +1,36 @@
+# One-click deploy on Render: New > Blueprint > pick this repository.
+databases:
+  - name: floodmapping-db
+    databaseName: floodmapping
+    user: flood
+    plan: free
+
+services:
+  - type: web
+    name: floodmapping
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: floodmapping-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SECURE_COOKIES
+        value: "1"
+      - key: ALLOW_REGISTRATION
+        value: "1"
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CESIUM_ION_TOKEN
+        sync: false

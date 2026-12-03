@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Sign in · FloodMapping{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-art">{% include "_auth_art.html" %}
+    <span class="eyebrow" style="color:var(--teal-300)">Interactive platform</span>
+    <h2>Replay the Medjerda flood in 2D and 3D</h2>
+    <ul><li>All map layers with attribute pop-ups</li><li>Flood simulation player with depth readout</li><li>CesiumJS 3D globe with terrain</li><li>Analysis indices and personal field notes</li></ul>
+  </div>
+  <div class="auth-form">
+    <form class="form-card" method="post" autocomplete="on">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to open the interactive map.</p>
+      <div class="field"><label for="u">Username or e-mail</label><input class="input" id="u" name="username" required autofocus autocomplete="username"></div>
+      <div class="field"><label for="p">Password</label><div class="pw-wrap"><input class="input" id="p" type="password" name="password" required autocomplete="current-password"><button type="button" data-pw-toggle aria-label="Show password">{{ icon('eye') }}</button></div></div>
+      <button class="btn block" type="submit">Sign in {{ icon('arrow') }}</button>
+      <p class="form-foot">{% if allow_registration %}No account yet? <a href="{{ url_for('register') }}">Create one, it's free</a><br>{% endif %}<a href="{{ url_for('admin_login') }}" class="small">{{ icon('lock') }} Administrator sign-in</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}
