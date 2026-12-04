@@ -104,12 +104,10 @@
 <section class="section tight">
   <div class="wrap">
     <div class="section-head reveal"><span class="eyebrow">Difficulties</span><h2>What we struggled with</h2></div>
-    <div class="grid c2">
+    <div class="grid c3">
       <div class="callout reveal">{{ icon('alert') }}<div><h4>No ordered depth time series</h4><p>We could not export the depth of every time step from RAS Mapper with the matching time and in the right order. Only the maximum rasters came out reliably. The animation is therefore a physically based reconstruction whose peak equals the HEC-RAS maximum, and the map says so.</p></div></div>
       <div class="callout reveal d1">{{ icon('alert') }}<div><h4>An ageing HEC-RAS workflow</h4><p>HEC-RAS 5.0.3 crashed on Windows 10/11 with a GDAL initialisation error. Moving to 7.0.2 fixed it, but RAS Mapper exports (VRT, tiles, .db) still needed extra conversion work before they could go on the web.</p></div></div>
-      <div class="callout blue reveal">{{ icon('info') }}<div><h4>Artefacts in the depth raster</h4><p>The maximum depth reaches {{ s.hydraulic.max_depth_m }} m in a few cells (channel pits and DEM artefacts), and about {{ s.exposure.permanent_water_km2 }} km² of flat reservoir surface came out as "flood". We detect and separate those water bodies, and our statistics rely on percentiles (P95 = {{ s.exposure.depth_percentiles_m['95'] }} m).</p></div></div>
-      <div class="callout blue reveal d1">{{ icon('info') }}<div><h4>Data limited to the course set</h4><p>We had no gauge records or observed flood marks to calibrate against. The hydrograph is a design event, and the results show relative hazard rather than a forecast.</p></div></div>
-    </div>
+      <div class="callout blue reveal">{{ icon('info') }}<div><h4>Artefacts in the depth raster</h4><p>The maximum depth reaches {{ s.hydraulic.max_depth_m }} m in a few cells (channel pits and DEM artefacts), and about {{ s.exposure.permanent_water_km2 }} km² of flat reservoir surface came out as "flood". We detect and separate those water bodies, and our statistics rely on percentiles (P95 = {{ s.exposure.depth_percentiles_m['95'] }} m).</p></div></div>    </div>
   </div>
 </section>
 {% endblock %}
