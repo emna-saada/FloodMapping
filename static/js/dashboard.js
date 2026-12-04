@@ -540,12 +540,27 @@
       if (L_.ds3d) L_.ds3d.show = L_.visible;
     }
   }
+  // OSM buildings sit at their true height: with terrain exaggerated they end up under the ground,
+  // so the exaggeration is held at 1x while buildings are shown and restored afterwards.
+  let exaggBeforeBldg = null;
+  function setExagg(v) { $('#exagg').value = v; $('#exOut').textContent = v + '×'; if (viewer3d) viewer3d.scene.verticalExaggeration = +v; }
   async function setBuildings(on) {
     if (!viewer3d) return;
     try {
       if (on && !cfg.cesium_token) { banner('3D buildings need a Cesium ion token (CESIUM_ION_TOKEN).'); $('#bldg').checked = false; return; }
-      if (on && !bldgTileset) { bldgTileset = await Cesium.createOsmBuildingsAsync({ style: new Cesium.Cesium3DTileStyle({ color: "color('#e7e2d6', 0.95)" }) }); viewer3d.scene.primitives.add(bldgTileset); }
+      if (on && !bldgTileset) {
+        bldgTileset = await Cesium.createOsmBuildingsAsync({ style: new Cesium.Cesium3DTileStyle({
+          color: { conditions: [["${feature['cesium#estimatedHeight']} > 15", "color('#6fa6dc')"], ['true', "color('#cfe2f5')"]] } }) });
+        viewer3d.scene.primitives.add(bldgTileset);
+      }
       if (bldgTileset) bldgTileset.show = on;
+      if (on) {
+        if (+$('#exagg').value !== 1) { exaggBeforeBldg = $('#exagg').value; setExagg(1); }
+        if (viewer3d.camera.positionCartographic.height > 6000) {
+          toast('Buildings appear when you zoom in on a town. Flying to Jendouba...');
+          viewer3d.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(8.776, 36.484, 1400), orientation: { heading: Cesium.Math.toRadians(10), pitch: Cesium.Math.toRadians(-35), roll: 0 }, duration: 2.5 });
+        }
+      } else if (exaggBeforeBldg !== null) { setExagg(exaggBeforeBldg); exaggBeforeBldg = null; }
     } catch (e) { console.error(e); banner('3D buildings could not be loaded.'); $('#bldg').checked = false; }
   }
   function setOrbit(on) {
@@ -560,7 +575,10 @@
   function zoom3D(dir) { if (!viewer3d) return; const h = Math.max(viewer3d.camera.positionCartographic.height, 200); dir > 0 ? viewer3d.camera.zoomIn(h * 0.35) : viewer3d.camera.zoomOut(h * 0.35); }
   $('#bldg').onchange = (e) => setBuildings(e.target.checked);
   $('#orbit').onchange = (e) => setOrbit(e.target.checked);
-  $('#exagg').oninput = (e) => { $('#exOut').textContent = e.target.value + '×'; if (viewer3d) viewer3d.scene.verticalExaggeration = +e.target.value; };
+  $('#exagg').oninput = (e) => {
+    $('#exOut').textContent = e.target.value + '×'; if (viewer3d) viewer3d.scene.verticalExaggeration = +e.target.value;
+    if ($('#bldg').checked && +e.target.value > 1) { exaggBeforeBldg = null; banner('Above 1× the 3D buildings sink under the raised terrain; set 1× to see them.'); } else banner('');
+  };
 
   /* ------------------------------------------------------------ analysis panel */
   (function renderAnalysis() {
